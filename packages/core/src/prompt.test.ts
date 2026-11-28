@@ -141,3 +141,10 @@ describe("remarques non adressées", () => {
     expect(prompt.messages.at(-1)?.content).toBe("Que penses-tu de cette proposition ?");
   });
 });
+
+describe("garde-fous du profil de Cédric", () => {
+  it("interdit de présenter une expérience personnelle inventée", () => {
+    expect(CEDRIC_PROFILE.systemPrompt).toContain("vécu personnel");
+    expect(CEDRIC_PROFILE.systemPrompt).toContain("d'après mon expérience");
+  });
+});
