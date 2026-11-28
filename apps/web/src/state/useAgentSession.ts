@@ -28,6 +28,8 @@ export interface AgentSession {
   addRemark: (text: string) => void;
   /** Niveau d'entrée audio mesuré (0..1). */
   setLevel: (level: number) => void;
+  /** Présentation d'ouverture : affichée et lue à voix haute, interruptible comme le reste. */
+  present: (text: string) => void;
   /** Coupe immédiatement la réponse en cours, qu'elle soit en texte ou en voix. */
   interrupt: () => void;
   setMode: (mode: AgentMode) => void;
@@ -108,6 +110,28 @@ export function useAgentSession(
     }
   }, [commit]);
 
+  const present = useCallback(
+    (text: string) => {
+      if (latest.current.closed) return;
+      halt();
+      dispatch({ type: "PRESENT", text });
+      const output = voiceRef.current;
+      if (!output) return;
+      const speech = new SpeechQueue({
+        synthesize: (t, signal) => output.synthesize(t, signal),
+        play: (audio, signal) => output.play(audio, signal),
+        firstMinChars: 40,
+        minChars: 180,
+        onStart: () => dispatch({ type: "AUDIO_START" }),
+        onEnd: () => dispatch({ type: "AUDIO_END" }),
+      });
+      speechRef.current = speech;
+      speech.feed(text);
+      speech.finish();
+    },
+    [halt],
+  );
+
   const interrupt = useCallback(() => halt(), [halt]);
 
   const ask = useCallback(
@@ -142,6 +166,10 @@ export function useAgentSession(
         ? new SpeechQueue({
             synthesize: (t, signal) => output.synthesize(t, signal),
             play: (audio, signal) => output.play(audio, signal),
+            // Première phrase courte pour démarrer vite ; ensuite des blocs plus longs,
+            // pour que la prosodie ne repart pas à zéro à chaque phrase.
+            firstMinChars: 40,
+            minChars: 180,
             onStart: () => {
               timer.markFirstAudio();
               publishLatency();
@@ -244,6 +272,7 @@ export function useAgentSession(
     markSpeechEnd,
     addRemark,
     setLevel,
+    present,
     interrupt,
     setMode,
     setSpeaker,

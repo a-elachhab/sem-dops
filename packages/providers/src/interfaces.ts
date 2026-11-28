@@ -13,6 +13,8 @@ export interface LLMRequest {
   messages: ChatMessage[];
   model?: string;
   maxTokens?: number;
+  /** Température : basse pour limiter les inventions (défaut 0,3). */
+  temperature?: number;
   /** Annulation (interruption utilisateur, fermeture de session). */
   signal?: AbortSignal;
 }
@@ -29,6 +31,8 @@ export type TranscriptEvent =
 
 export interface STTRequest {
   language: string;
+  /** Vocabulaire attendu (prénoms, thème) pour améliorer la reconnaissance. */
+  prompt?: string;
   signal?: AbortSignal;
 }
 
@@ -43,6 +47,8 @@ export interface STTProvider {
 
 export interface TTSRequest {
   voiceId: string;
+  /** Consignes de style (ton, rythme) quand le fournisseur les accepte. */
+  instructions?: string;
   signal?: AbortSignal;
 }
 

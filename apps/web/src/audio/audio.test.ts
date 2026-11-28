@@ -247,3 +247,41 @@ describe("SpeechQueue — pipeline et latence", () => {
     expect(spoken).toEqual(["Oui, bien sûr."]);
   });
 });
+
+describe("resampleLinear", () => {
+  it("ramène 48 kHz à 16 kHz en gardant un tiers des échantillons", async () => {
+    const { resampleLinear } = await import("./wav");
+    const input = new Float32Array(4800).fill(0.5);
+    const output = resampleLinear(input, 48000, 16000);
+    expect(output.length).toBe(1600);
+    expect(output[0]).toBeCloseTo(0.5);
+    expect(output[1599]).toBeCloseTo(0.5);
+  });
+
+  it("ne change rien si les fréquences sont identiques", async () => {
+    const { resampleLinear } = await import("./wav");
+    const input = new Float32Array([0.1, -0.2, 0.3]);
+    expect(resampleLinear(input, 16000, 16000)).toBe(input);
+  });
+});
+
+describe("isAddressed — variantes de transcription", () => {
+  it("reconnaît les variantes proches du prénom produites par la transcription", () => {
+    expect(isAddressed("Cedrik, tu en penses quoi ?", "Cédric")).toBe(true);
+    expect(isAddressed("Sédrick, ton avis ?", "Cédric")).toBe(true);
+    expect(isAddressed("Dis Cedricc quelque chose", "Cédric")).toBe(true);
+  });
+
+  it("n'accepte pas des mots différents du prénom", () => {
+    expect(isAddressed("Cadre de travail pour le pilote", "Cédric")).toBe(false);
+    expect(isAddressed("Je pense que la cédule est courte", "Cédric")).toBe(false);
+  });
+});
+
+describe("isAddressed — pas de faux positifs sur des mots courants", () => {
+  it("n'interpelle pas sur des mots proches mais différents", () => {
+    expect(isAddressed("il faut un cadre clair pour le pilote", "Cédric")).toBe(false);
+    expect(isAddressed("le crédit du projet est limité", "Cédric")).toBe(false);
+    expect(isAddressed("on a une cédule serrée", "Cédric")).toBe(false);
+  });
+});

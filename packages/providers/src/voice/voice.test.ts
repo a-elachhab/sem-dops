@@ -152,3 +152,43 @@ describe("factories voix", () => {
     expect(createTTSProvider(config)?.name).toBe("openai");
   });
 });
+
+describe("style de la voix OpenAI", () => {
+  it("transmet les instructions de style à la synthèse", async () => {
+    let received: Record<string, unknown> | undefined;
+    const client: OpenAIAudioLike = {
+      audio: {
+        transcriptions: { create: async () => ({ text: "" }) },
+        speech: {
+          create: async (body) => {
+            received = body;
+            return { arrayBuffer: async () => new ArrayBuffer(0) };
+          },
+        },
+      },
+    };
+    const provider = new OpenAITTSProvider({ apiKey: "k", sttModel: "s", ttsModel: "t", client });
+    await collect(provider.synthesize("Bonjour", { voiceId: "onyx", instructions: "Ton chaleureux" }));
+    expect(received).toMatchObject({ instructions: "Ton chaleureux" });
+  });
+});
+
+describe("indice de vocabulaire de transcription", () => {
+  it("transmet le prompt de vocabulaire à OpenAI", async () => {
+    let received: Record<string, unknown> | undefined;
+    const client: OpenAIAudioLike = {
+      audio: {
+        transcriptions: {
+          create: async (body) => {
+            received = body;
+            return { text: "" };
+          },
+        },
+        speech: { create: async () => ({ arrayBuffer: async () => new ArrayBuffer(0) }) },
+      },
+    };
+    const provider = new OpenAISTTProvider({ apiKey: "k", sttModel: "m", ttsModel: "t", client });
+    await collect(provider.transcribe(bytes([1]), { language: "fr-FR", prompt: "Cédric" }));
+    expect(received).toMatchObject({ prompt: "Cédric" });
+  });
+});

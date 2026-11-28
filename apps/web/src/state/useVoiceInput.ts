@@ -3,10 +3,9 @@ import {
   acquireMicrophone,
   monitorLevel,
   releaseMicrophone,
-  SegmentRecorder,
+  PcmRecorder,
 } from "../audio/capture";
 import { EnergyVad } from "../audio/vad";
-import { toWav16kMono } from "../audio/wav";
 import { transcribeWav } from "../services/voice";
 
 export type UtteranceSource = "ptt" | "conversation";
@@ -55,7 +54,7 @@ export function useVoiceInput(options: VoiceInputOptions): VoiceInput {
   const streamRef = useRef<MediaStream | null>(null);
   const acquiring = useRef<Promise<MediaStream> | null>(null);
   const stopMonitor = useRef<(() => void) | null>(null);
-  const recorder = useRef<SegmentRecorder | null>(null);
+  const recorder = useRef<PcmRecorder | null>(null);
   const vad = useRef(new EnergyVad());
   const conversationOn = useRef(false);
   const pttHeld = useRef(false);
@@ -69,15 +68,15 @@ export function useVoiceInput(options: VoiceInputOptions): VoiceInput {
       optionsRef.current.onUtterance("", source);
       return;
     }
-    const recording = await rec.stop();
-    if (recording.size === 0) {
+    const wav = await rec.stop();
+    // Un WAV sans échantillon ne pèse que son en-tête (44 octets) : rien à transcrire.
+    if (wav.size <= 44) {
       optionsRef.current.onUtterance("", source);
       return;
     }
     optionsRef.current.onSpeechEnd?.();
     setTranscribing(true);
     try {
-      const wav = await toWav16kMono(recording);
       const text = await transcribeWav(wav, optionsRef.current.language);
       optionsRef.current.onUtterance(text, source);
     } catch (e: unknown) {
@@ -117,7 +116,7 @@ export function useVoiceInput(options: VoiceInputOptions): VoiceInput {
       acquiring.current = acquireMicrophone()
         .then((stream) => {
           streamRef.current = stream;
-          recorder.current = new SegmentRecorder(stream);
+          recorder.current = new PcmRecorder(stream);
           stopMonitor.current = monitorLevel(stream, onLevel);
           setMicOpen(true);
           return stream;
@@ -187,6 +186,7 @@ export function useVoiceInput(options: VoiceInputOptions): VoiceInput {
       void recorder.current?.stop();
       optionsRef.current.onUtterance("", source);
     }
+    recorder.current?.dispose();
     stopMonitor.current?.();
     stopMonitor.current = null;
     if (streamRef.current) releaseMicrophone(streamRef.current);

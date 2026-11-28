@@ -179,3 +179,11 @@ describe("agentReducer — voix", () => {
     expect(s.remarks).toEqual([]);
   });
 });
+
+describe("agentReducer — présentation", () => {
+  it("affiche le texte de présentation sans créer d'échange", () => {
+    const s = agentReducer(start(), { type: "PRESENT", text: "Bonjour, je suis Cédric." });
+    expect(s.presentation).toBe("Bonjour, je suis Cédric.");
+    expect(s.exchanges).toHaveLength(0);
+  });
+});

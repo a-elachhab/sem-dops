@@ -6,7 +6,9 @@ export interface VoiceRouteDeps {
   stt: STTProvider | null;
   tts: TTSProvider | null;
   ttsVoice: string;
+  ttsInstructions: string;
   language: string;
+  sttPrompt: string;
   maxAudioBytes: number;
   maxTtsChars: number;
 }
@@ -43,7 +45,7 @@ export function registerVoiceRoutes(app: FastifyInstance, deps: VoiceRouteDeps):
 
     try {
       let text = "";
-      for await (const event of deps.stt.transcribe(singleChunk(audio), { language })) {
+      for await (const event of deps.stt.transcribe(singleChunk(audio), { language, prompt: deps.sttPrompt })) {
         if (event.type === "final") text = event.text;
       }
       return { text };
@@ -69,7 +71,7 @@ export function registerVoiceRoutes(app: FastifyInstance, deps: VoiceRouteDeps):
 
     try {
       const parts: Uint8Array[] = [];
-      for await (const chunk of deps.tts.synthesize(parsed.data.text, { voiceId: deps.ttsVoice })) {
+      for await (const chunk of deps.tts.synthesize(parsed.data.text, { voiceId: deps.ttsVoice, instructions: deps.ttsInstructions })) {
         parts.push(chunk);
       }
       return reply.type("audio/mpeg").header("Cache-Control", "no-store").send(Buffer.concat(parts));

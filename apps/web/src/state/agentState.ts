@@ -47,6 +47,8 @@ export interface AgentState {
   notice: string | null;
   /** Mesures du dernier tour (transcription, premier texte, première voix). */
   latency: TurnLatency | null;
+  /** Présentation d'ouverture de l'agent, affichée pendant qu'elle est lue. */
+  presentation: string | null;
   closed: boolean;
 }
 
@@ -65,6 +67,7 @@ export type AgentAction =
   | { type: "SET_MODE"; mode: AgentMode }
   | { type: "SET_SPEAKER"; speaker: string }
   | { type: "LATENCY"; latency: TurnLatency }
+  | { type: "PRESENT"; text: string }
   | { type: "CLOSE_SESSION" };
 
 export function createInitialAgentState(initialMode: AgentMode): AgentState {
@@ -81,6 +84,7 @@ export function createInitialAgentState(initialMode: AgentMode): AgentState {
     remarks: [],
     notice: null,
     latency: null,
+    presentation: null,
     closed: false,
   };
 }
@@ -192,6 +196,9 @@ export function agentReducer(state: AgentState, action: AgentAction): AgentState
 
     case "SET_SPEAKER":
       return { ...state, speaker: action.speaker.slice(0, 60) };
+
+    case "PRESENT":
+      return { ...state, presentation: action.text };
 
     case "LATENCY":
       return { ...state, latency: action.latency };

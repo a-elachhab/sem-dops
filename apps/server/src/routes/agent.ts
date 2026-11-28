@@ -41,6 +41,7 @@ export interface AgentRouteDeps {
   documents: DocumentStore;
   tokenBudget: number;
   maxOutputTokens: number;
+  temperature: number;
   profile?: AgentProfile;
 }
 
@@ -119,6 +120,7 @@ export function registerAgentRoutes(app: FastifyInstance, deps: AgentRouteDeps):
         system: prompt.system,
         messages: prompt.messages,
         maxTokens: deps.maxOutputTokens,
+        temperature: deps.temperature,
         signal: controller.signal,
       })) {
         if (controller.signal.aborted) break;

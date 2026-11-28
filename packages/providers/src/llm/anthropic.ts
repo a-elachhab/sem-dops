@@ -37,6 +37,7 @@ export class AnthropicProvider implements LLMProvider {
       {
         model: request.model ?? this.model,
         max_tokens: request.maxTokens ?? 1024,
+        ...(request.temperature !== undefined ? { temperature: request.temperature } : {}),
         system: request.system,
         messages: request.messages,
       },

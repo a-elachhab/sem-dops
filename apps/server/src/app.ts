@@ -126,6 +126,7 @@ export function buildApp({ config, logger = false, db, llm, stt, tts }: BuildApp
     documents,
     tokenBudget: config.LLM_CONTEXT_TOKEN_BUDGET,
     maxOutputTokens: config.LLM_MAX_OUTPUT_TOKENS,
+    temperature: config.LLM_TEMPERATURE,
   });
   registerDocumentRoutes(app, { documents, maxBytes: config.MAX_DOCUMENT_BYTES });
   registerLibraryRoutes(app, { workshops, sessions });
@@ -133,7 +134,9 @@ export function buildApp({ config, logger = false, db, llm, stt, tts }: BuildApp
     stt: sttProvider,
     tts: ttsProvider,
     ttsVoice: voice.ttsVoice,
+    ttsInstructions: config.OPENAI_TTS_INSTRUCTIONS,
     language: config.STT_LANGUAGE,
+    sttPrompt: config.STT_PROMPT,
     maxAudioBytes: config.MAX_AUDIO_BYTES,
     maxTtsChars: config.MAX_TTS_CHARS,
   });

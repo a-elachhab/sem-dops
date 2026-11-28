@@ -25,6 +25,8 @@ const envSchema = z.object({
   // Voix : si vide, Azure quand ses identifiants sont présents, sinon OpenAI si sa clé l'est.
   STT_PROVIDER: z.enum(["azure", "openai"]).optional(),
   STT_LANGUAGE: z.string().default("fr-FR"),
+  // Indice de vocabulaire pour la transcription : le prénom de l'agent doit être reconnu.
+  STT_PROMPT: z.string().max(500).default("Réunion de travail en français. Cédric est l'expert IA de la table."),
   AZURE_SPEECH_KEY: z.string().optional(),
   AZURE_SPEECH_REGION: z.string().optional(),
   TTS_PROVIDER: z.enum(["azure", "openai"]).optional(),
@@ -32,9 +34,14 @@ const envSchema = z.object({
   OPENAI_STT_MODEL: z.string().default("gpt-4o-transcribe"),
   OPENAI_TTS_MODEL: z.string().default("gpt-4o-mini-tts"),
   OPENAI_TTS_VOICE: z.string().default("onyx"),
+  OPENAI_TTS_INSTRUCTIONS: z
+    .string()
+    .default("Parle en français, d'une voix naturelle et chaleureuse, comme un expert qui échange avec une équipe. Rythme conversationnel, pauses courtes, sans ton de lecture."),
 
   LLM_CONTEXT_TOKEN_BUDGET: z.coerce.number().int().positive().default(12000),
   LLM_MAX_OUTPUT_TOKENS: z.coerce.number().int().positive().default(600),
+  // Basse température : moins d'improvisation, donc moins de risque d'invention.
+  LLM_TEMPERATURE: z.coerce.number().min(0).max(1).default(0.3),
   MAX_DOCUMENT_BYTES: z.coerce.number().int().positive().default(10 * 1024 * 1024),
   MAX_AUDIO_BYTES: z.coerce.number().int().positive().default(10 * 1024 * 1024),
   MAX_TTS_CHARS: z.coerce.number().int().positive().default(1500),

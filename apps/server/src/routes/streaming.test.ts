@@ -99,3 +99,19 @@ describe("mesure de latence côté serveur", () => {
     expect(types.filter((t) => t === "timing")).toHaveLength(1);
   });
 });
+
+describe("réglages du moteur et de la voix", () => {
+  it("transmet la température configurée au moteur", async () => {
+    let temperature: number | undefined;
+    const llm: LLMProvider = {
+      name: "spy",
+      async *stream(request) {
+        temperature = request.temperature;
+        yield "ok";
+      },
+    };
+    app = buildApp({ config: config(), llm, stt: null, tts: null });
+    await app.inject({ method: "POST", url: "/agent/turn", payload: body });
+    expect(temperature).toBe(0.3);
+  });
+});

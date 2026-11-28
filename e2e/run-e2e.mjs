@@ -112,6 +112,8 @@ try {
     await page.getByRole("button", { name: "Enregistrer et lancer" }).click();
     await page.getByRole("heading", { name: "Cédric" }).waitFor({ timeout: 15000 });
     await page.getByText("Démo · fournisseurs fictifs").waitFor();
+    // La présentation d'ouverture apparaît dès le début de la session.
+    await page.getByText("Bonjour, et bienvenue").waitFor({ timeout: 10000 });
   });
 
   await step("question écrite : réponse en streaming", async () => {

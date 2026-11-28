@@ -37,22 +37,20 @@ function writeAscii(view: DataView, offset: number, text: string): void {
 }
 
 /**
- * Convertit un enregistrement (WebM/Opus, MP4, etc.) en WAV 16 kHz mono.
- * Utilise le décodage du navigateur, puis un rééchantillonnage hors ligne.
+ * Rééchantillonnage linéaire d'un signal mono. Suffisant pour la parole destinée à la transcription.
  */
-export async function toWav16kMono(recording: Blob): Promise<Blob> {
-  const decodeContext = new AudioContext();
-  try {
-    const decoded = await decodeContext.decodeAudioData(await recording.arrayBuffer());
-    const frames = Math.max(1, Math.ceil(decoded.duration * TARGET_SAMPLE_RATE));
-    const offline = new OfflineAudioContext(1, frames, TARGET_SAMPLE_RATE);
-    const source = offline.createBufferSource();
-    source.buffer = decoded;
-    source.connect(offline.destination);
-    source.start();
-    const rendered = await offline.startRendering();
-    return encodeWav(rendered.getChannelData(0), TARGET_SAMPLE_RATE);
-  } finally {
-    void decodeContext.close();
+export function resampleLinear(input: Float32Array, fromRate: number, toRate: number): Float32Array {
+  if (fromRate === toRate) return input;
+  const ratio = fromRate / toRate;
+  const length = Math.floor(input.length / ratio);
+  const output = new Float32Array(length);
+  for (let i = 0; i < length; i++) {
+    const position = i * ratio;
+    const index = Math.floor(position);
+    const fraction = position - index;
+    const a = input[index] ?? 0;
+    const b = input[index + 1] ?? a;
+    output[i] = a + (b - a) * fraction;
   }
+  return output;
 }

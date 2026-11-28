@@ -108,3 +108,59 @@ describe("createLLMProvider", () => {
     expect(createLLMProvider({ provider: "anthropic", model: "m", apiKey: "k" })?.name).toBe("anthropic");
   });
 });
+
+describe("réglages de génération", () => {
+  it("transmet la température à Anthropic et à OpenAI", async () => {
+    let anthropicBody: Record<string, unknown> | undefined;
+    const anthropic = new AnthropicProvider({
+      apiKey: "x",
+      model: "m",
+      client: {
+        messages: {
+          stream: (body) => {
+            anthropicBody = body;
+            return events([]);
+          },
+        },
+      },
+    });
+    await collect(anthropic.stream({ system: "", messages: [], temperature: 0.2 }));
+    expect(anthropicBody).toMatchObject({ temperature: 0.2 });
+
+    let openaiBody: Record<string, unknown> | undefined;
+    const openai = new OpenAIProvider({
+      apiKey: "x",
+      model: "m",
+      client: {
+        chat: {
+          completions: {
+            create: async (body) => {
+              openaiBody = body;
+              return events([]);
+            },
+          },
+        },
+      },
+    });
+    await collect(openai.stream({ system: "", messages: [], temperature: 0.2 }));
+    expect(openaiBody).toMatchObject({ temperature: 0.2 });
+  });
+
+  it("n'envoie pas de température si elle n'est pas demandée", async () => {
+    let body: Record<string, unknown> | undefined;
+    const provider = new AnthropicProvider({
+      apiKey: "x",
+      model: "m",
+      client: {
+        messages: {
+          stream: (b) => {
+            body = b;
+            return events([]);
+          },
+        },
+      },
+    });
+    await collect(provider.stream({ system: "", messages: [] }));
+    expect(body).not.toHaveProperty("temperature");
+  });
+});

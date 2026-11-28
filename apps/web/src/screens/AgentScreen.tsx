@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { CEDRIC_PROFILE, MODE_LABELS } from "@semagent/core";
+import { buildPresentation, CEDRIC_PROFILE, MODE_LABELS } from "@semagent/core";
 import { AgentAvatar, LevelMeter, ModeSelector, StatusBadge } from "../components/agentUi";
 import { isAddressed } from "../lib/addressing";
 import { DEMO_QUESTIONS } from "../state/demoAgent";
@@ -43,6 +43,12 @@ export function AgentScreen({ workshop, sessionId, onEnd, runTurn, live, engineL
 
   const session = useAgentSession(workshop.preferredPosture, runTurn, voiceReady && speakReplies ? voiceOutput : null, persist);
   const { state } = session;
+
+  // Présentation d'ouverture : lue au début de chaque session (1 à 3 minutes, texte fixe construit depuis l'atelier).
+  useEffect(() => {
+    session.present(buildPresentation({ agentName: CEDRIC_PROFILE.name, workshop }));
+    // Une seule présentation par session : elle démarre au montage de l'écran.
+  }, []);
   const busy = state.status === "thinking" || state.status === "speaking";
 
   const textRef = useRef(text);
@@ -174,6 +180,8 @@ export function AgentScreen({ workshop, sessionId, onEnd, runTurn, live, engineL
         </div>
       </header>
 
+      {/* Zone réservée : le bandeau ne décale jamais le bouton Parler pendant l'appui. */}
+      <div className="min-h-[52px]">
       {voice.micOpen && (
         <div
           role="status"
@@ -194,6 +202,7 @@ export function AgentScreen({ workshop, sessionId, onEnd, runTurn, live, engineL
           </button>
         </div>
       )}
+      </div>
 
       <div className="grid flex-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         {/* Colonne agent */}
@@ -214,12 +223,12 @@ export function AgentScreen({ workshop, sessionId, onEnd, runTurn, live, engineL
               disabled={state.closed}
               onPointerDown={(e) => {
                 if (e.button !== 0) return;
+                // Le pointeur reste capturé pendant l'appui : la relâche est reçue même si le doigt ou la souris bouge.
+                e.currentTarget.setPointerCapture(e.pointerId);
                 pressStart();
               }}
               onPointerUp={pressEnd}
-              onPointerLeave={() => {
-                if (state.micActive) pressEnd();
-              }}
+              onPointerCancel={pressEnd}
               aria-pressed={state.micActive}
               className={`grid size-24 place-items-center rounded-full text-sm font-semibold text-white shadow-xl transition select-none disabled:opacity-40 ${
                 state.micActive
@@ -289,6 +298,23 @@ export function AgentScreen({ workshop, sessionId, onEnd, runTurn, live, engineL
 
         {/* Colonne échanges */}
         <section className="flex min-h-[32rem] flex-col gap-5 rounded-3xl border border-neutral-800/80 bg-neutral-900/40 p-6">
+          {state.presentation && state.exchanges.length === 0 && !state.pending && (
+            <div className="space-y-3 rounded-2xl border border-orange-500/30 bg-orange-500/5 p-5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs uppercase tracking-wider text-orange-300">Présentation de {CEDRIC_PROFILE.name}</p>
+                <button
+                  type="button"
+                  onClick={() => session.present(state.presentation ?? "")}
+                  className="text-xs text-neutral-300 hover:text-white"
+                >
+                  Rejouer
+                </button>
+              </div>
+              <div className="max-h-64 overflow-y-auto whitespace-pre-line pr-2 text-sm leading-relaxed text-neutral-200">
+                {state.presentation}
+              </div>
+            </div>
+          )}
           <LiveAnswer pending={state.pending} streaming={state.streamingAnswer} status={state.status} />
 
           {state.notice && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{state.notice}</p>}

@@ -40,6 +40,7 @@ export class OpenAIProvider implements LLMProvider {
         model: request.model ?? this.model,
         stream: true,
         max_completion_tokens: request.maxTokens ?? 1024,
+        ...(request.temperature !== undefined ? { temperature: request.temperature } : {}),
         messages: [{ role: "system", content: request.system }, ...request.messages],
       },
       { signal: request.signal },

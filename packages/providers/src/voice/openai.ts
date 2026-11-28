@@ -46,6 +46,7 @@ export class OpenAISTTProvider implements STTProvider {
         model: this.options.sttModel,
         // Code langue court attendu par OpenAI (« fr », « en »).
         language: request.language.slice(0, 2),
+        ...(request.prompt ? { prompt: request.prompt } : {}),
       },
       { signal: request.signal },
     );
@@ -68,6 +69,7 @@ export class OpenAITTSProvider implements TTSProvider {
         voice: request.voiceId,
         input: text,
         response_format: "mp3",
+        ...(request.instructions ? { instructions: request.instructions } : {}),
       },
       { signal: request.signal },
     );
