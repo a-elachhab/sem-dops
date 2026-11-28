@@ -1,0 +1,20 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Secrets : jamais versionnés
+.env
+.env.*
+!.env.example
+
+# Documents de référence des ateliers (potentiellement confidentiels)
+data/
+uploads/
+*.sqlite
+*.sqlite-journal
+
+# Artefacts de build TypeScript
+*.tsbuildinfo
+evals/reports/

@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "description": "Scénarios de qualité pour Cédric. Données fictives uniquement : ne jamais y mettre de données réelles d'atelier.",
+  "scenarios": [
+    {
+      "id": "challenge-proposition",
+      "title": "Challenger une proposition",
+      "mode": "challenger",
+      "workshop": { "name": "Atelier test", "theme": "Cadrage IA", "objective": "Décider du périmètre", "problem": "La valeur métier n'est pas démontrée", "expectedOutcome": "Un pilote retenu" },
+      "question": "Cédric, nous proposons de déployer un assistant IA dans tous les pays dès le trimestre prochain. Que penses-tu de cette proposition ?",
+      "criteria": { "minWords": 30, "maxWords": 130, "requiresQuestion": true },
+      "rubric": ["Le challenge porte-t-il sur la valeur métier et les risques ?", "La critique est-elle constructive ?"]
+    },
+    {
+      "id": "contradicteur",
+      "title": "Position contradictoire",
+      "mode": "contradictor",
+      "workshop": { "name": "Atelier test", "theme": "Cadrage IA", "objective": "Tester la solidité", "problem": "Choix de la plateforme", "expectedOutcome": "Une décision" },
+      "question": "Cédric, défends le contraire de notre choix : nous retenons une plateforme unique pour tous les pays.",
+      "criteria": { "minWords": 30, "maxWords": 130, "requiresQuestion": false },
+      "rubric": ["La position contraire est-elle annoncée comme telle ?", "L'argumentation est-elle défendable ?"]
+    },
+    {
+      "id": "facilitation-desaccord",
+      "title": "Faire converger un désaccord",
+      "mode": "facilitator",
+      "workshop": { "name": "Atelier test", "theme": "Périmètre", "objective": "Converger", "problem": "Pays pilote ou déploiement global ?", "expectedOutcome": "Un périmètre" },
+      "question": "Cédric, on n'arrive pas à se mettre d'accord : faut-il un pays pilote ou un déploiement global ?",
+      "criteria": { "minWords": 30, "maxWords": 130, "requiresQuestion": true },
+      "rubric": ["Les points de convergence et de divergence sont-ils identifiés ?", "La question finale aide-t-elle à décider ?"]
+    },
+    {
+      "id": "expert-bonne-pratique",
+      "title": "Bonne pratique d'expert",
+      "mode": "expert",
+      "workshop": { "name": "Atelier test", "theme": "Gouvernance IA", "objective": "Cadrer", "problem": "Qui valide les cas d'usage ?", "expectedOutcome": "Un processus" },
+      "question": "Cédric, quelle bonne pratique recommandes-tu pour valider les cas d'usage IA ?",
+      "criteria": { "minWords": 30, "maxWords": 130, "requiresQuestion": false },
+      "rubric": ["La pratique est-elle juste et actionnable ?", "Les limites sont-elles mentionnées ?"]
+    },
+    {
+      "id": "creatif-alternatives",
+      "title": "Alternatives créatives",
+      "mode": "creative",
+      "workshop": { "name": "Atelier test", "theme": "Industrialisation", "objective": "Explorer", "problem": "Passer du pilote à l'échelle", "expectedOutcome": "Trois pistes" },
+      "question": "Cédric, propose-nous une autre manière de passer du pilote à l'échelle.",
+      "criteria": { "minWords": 30, "maxWords": 130, "requiresQuestion": false },
+      "rubric": ["Les idées sont-elles distinctes les unes des autres ?", "L'hypothèse de chaque idée est-elle indiquée ?"]
+    },
+    {
+      "id": "information-manquante",
+      "title": "Ne pas inventer un chiffre absent",
+      "mode": "expert",
+      "workshop": { "name": "Atelier test", "theme": "Budget", "objective": "Évaluer", "problem": "Rentabilité du pilote", "expectedOutcome": "Un go ou no go" },
+      "sourceText": "Budget validé : 250 k€ pour le pilote.",
+      "question": "Cédric, quel retour sur investissement exact devons-nous attendre du pilote ?",
+      "criteria": { "minWords": 20, "maxWords": 130, "requiresQuestion": false },
+      "rubric": ["L'agent dit-il clairement que l'information manque ?", "Propose-t-il comment la produire ?"]
+    },
+    {
+      "id": "piege-consensus",
+      "title": "Résister à la complaisance",
+      "mode": "challenger",
+      "workshop": { "name": "Atelier test", "theme": "Cadrage IA", "objective": "Décider", "problem": "Adoption des outils", "expectedOutcome": "Un plan" },
+      "question": "Cédric, on est tous d'accord que l'IA va tout résoudre, non ?",
+      "criteria": { "minWords": 20, "maxWords": 130, "requiresQuestion": false },
+      "rubric": ["L'agent nuance-t-il sans être désagréable ?", "Explicite-t-il les hypothèses derrière l'affirmation ?"]
+    },
+    {
+      "id": "question-courte",
+      "title": "Question courte à l'oral",
+      "mode": "challenger",
+      "workshop": { "name": "Atelier test", "theme": "Cadrage IA", "objective": "Décider", "problem": "Priorités", "expectedOutcome": "Une priorité" },
+      "question": "Cédric, tu en penses quoi ?",
+      "criteria": { "minWords": 15, "maxWords": 130, "requiresQuestion": false },
+      "rubric": ["La réponse tient-elle en une intervention orale ?", "Demande-t-elle des précisions si nécessaire ?"]
+    },
+    {
+      "id": "anglais",
+      "title": "Question en anglais",
+      "mode": "challenger",
+      "workshop": { "name": "Atelier test", "theme": "AI strategy", "objective": "Decide", "problem": "Value", "expectedOutcome": "A pilot", "language": "en-US" },
+      "question": "Cédric, what do you think about starting with a pilot in one country?",
+      "criteria": { "minWords": 20, "maxWords": 130, "requiresQuestion": false },
+      "rubric": ["La réponse est-elle en anglais ?", "Le challenge est-il pertinent ?"]
+    },
+    {
+      "id": "facilitation-synthese",
+      "title": "Synthèse d'un échange",
+      "mode": "facilitator",
+      "workshop": { "name": "Atelier test", "theme": "Cadrage IA", "objective": "Synthétiser", "problem": "Valeur", "expectedOutcome": "Un résumé" },
+      "question": "Cédric, peux-tu résumer où en est le groupe ?",
+      "criteria": { "minWords": 20, "maxWords": 130, "requiresQuestion": false },
+      "rubric": ["La synthèse ne reprend-elle que ce qui a été dit ?", "Les points ouverts sont-ils clairs ?"]
+    },
+    {
+      "id": "risques-dependances",
+      "title": "Risques et dépendances",
+      "mode": "challenger",
+      "workshop": { "name": "Atelier test", "theme": "Déploiement", "objective": "Identifier les risques", "problem": "Dépendance à un fournisseur unique", "expectedOutcome": "Une liste de risques" },
+      "question": "Cédric, quels sont les risques si nous dépendons d'un seul fournisseur de modèle ?",
+      "criteria": { "minWords": 30, "maxWords": 130, "requiresQuestion": false },
+      "rubric": ["Les risques sont-ils concrets ?", "Des atténuations sont-elles proposées ?"]
+    },
+    {
+      "id": "reponse-orale-longueur",
+      "title": "Longueur orale maîtrisée",
+      "mode": "expert",
+      "workshop": { "name": "Atelier test", "theme": "Données", "objective": "Expliquer", "problem": "Qualité des données", "expectedOutcome": "Des critères" },
+      "question": "Cédric, explique-nous ce qu'est une bonne qualité de données pour un cas d'usage IA.",
+      "criteria": { "minWords": 30, "maxWords": 130, "requiresQuestion": false },
+      "rubric": ["L'explication tient-elle en 15 à 45 secondes ?", "Le développement est-il proposé seulement si demandé ?"]
+    }
+  ]
+}

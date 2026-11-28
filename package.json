@@ -1,0 +1,29 @@
+{
+  "name": "ai-workshop-companion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI Workshop Companion — agents IA vocaux pour ateliers OMEA",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:packages": "pnpm --filter @semagent/core --filter @semagent/providers build",
+    "dev:server": "pnpm build:packages && pnpm --filter @semagent/server dev",
+    "dev:web": "pnpm build:packages && pnpm --filter @semagent/web dev",
+    "build": "pnpm -r --workspace-concurrency=1 build",
+    "typecheck": "pnpm build:packages && pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "pnpm build:packages && pnpm -r test",
+    "test:e2e": "node e2e/run-e2e.mjs",
+    "eval": "node evals/run-evals.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "playwright-core": "1",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.0.0"
+  }
+}
