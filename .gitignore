@@ -18,3 +18,7 @@ uploads/
 # Artefacts de build TypeScript
 *.tsbuildinfo
 evals/reports/
+
+# Installation locale du plugin AIMEA (logiciel propriétaire, usage interne : non versionné)
+.claude/
+.aimea/
