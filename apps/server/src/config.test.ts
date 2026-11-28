@@ -66,3 +66,11 @@ describe("resolveLLM", () => {
     expect(missingProviderKeys(loadConfig({ LLM_PROVIDER: "anthropic" }))).toContain("ANTHROPIC_API_KEY");
   });
 });
+
+describe("variables vides", () => {
+  it("traite une variable vide comme absente (cas du modèle .env.example)", () => {
+    const config = loadConfig({ LLM_PROVIDER: "", STT_PROVIDER: "", TTS_PROVIDER: "", OPENAI_API_KEY: "k" });
+    expect(config.LLM_PROVIDER).toBeUndefined();
+    expect(resolveLLM(config).provider).toBe("openai");
+  });
+});
